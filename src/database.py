@@ -1,4 +1,6 @@
 import sqlite3
+from contextlib import closing
+
 
 class DatabaseRepository:
 
@@ -36,15 +38,15 @@ class DatabaseRepository:
         db_curs.close()
         return res
 
-    def add_comment(self, name: str, message: str) -> bool:
+    def add_comment(self, comment_id: int, name: str, message: str) -> bool:
         clean_name = name[:256]
         clean_message = message[:8096]
         try:
             with self.db_conn:
                 with closing(self.db_conn.cursor()) as db_curs:
                     db_curs.execute(
-                        "INSERT INTO comments (name, message) VALUES (?, ?)",
-                        (clean_name, clean_message)
+                        "INSERT INTO comments (id, name, message) VALUES (?, ?, ?)",
+                        (comment_id, clean_name, clean_message)
                     )
             return True
         except sqlite3.Error:
