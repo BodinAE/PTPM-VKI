@@ -1,11 +1,14 @@
 import sqlite3
 import requests
 from bs4 import BeautifulSoup
-from database import DatabaseRepository
+from .database import DatabaseRepository
 
 class ForumParser:
-    def parse_page(url: str):
+    def fetch_page(self, url: str):
         page = requests.get(url).text
+        return page
+
+    def parse(self, page: str):
         soup = BeautifulSoup(page, 'html.parser')
         comments = []
         comments_html = soup.find_all("div", class_="answer_wrapper")
@@ -16,6 +19,11 @@ class ForumParser:
                 "message": comment_html.find("div", class_="answer__text").text.strip(),
             }
             comments.append(comment)
+        return comments
+
+    def parse_page(self, url: str):
+        page = fetch_page(url)
+        comments = self.parse(page)
         return comments
 
     def save_to_db(parsed_data, repository: DatabaseRepository):
