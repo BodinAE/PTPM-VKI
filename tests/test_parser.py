@@ -5,23 +5,12 @@ from src.parser import ForumParser
 class TestParser(unittest.TestCase):
     def setUp(self):
         self.parser = ForumParser()
+        with open("test_html.html", "r", encoding="utf-8") as file:
+            self.html = file.read()
 
     def test_parse(self):
-        html = """
-        <html>
-            <body>
-                <div class="answer_wrapper" id="answer_101">
-                    <span class="user-summary__nickname">  Alice  </span>
-                    <div class="answer__text">  First comment!  </div>
-                </div>
-                <div class="answer_wrapper" id="answer_202">
-                    <span class="user-summary__nickname">Bob</span>
-                    <div class="answer__text">Second comment.</div>
-                </div>
-            </body>
-        </html>
-        """
-        result = self.parser.parse(html)
+
+        result = self.parser.parse(self.html)
         expected = [
             {"id": 101, "name": "Alice", "message": "First comment!"},
             {"id": 202, "name": "Bob", "message": "Second comment."},

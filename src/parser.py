@@ -22,7 +22,7 @@ class ForumParser:
         return comments
 
     def parse_page(self, url: str):
-        page = fetch_page(url)
+        page = self.fetch_page(url)
         comments = self.parse(page)
         return comments
 
