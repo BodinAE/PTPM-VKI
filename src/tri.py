@@ -1,44 +1,54 @@
 import logging
-import re
 from math import sqrt
+import re
 
 
 def triForDraw(astr, bstr, cstr):
     inputs = [astr, bstr, cstr]
-    logging.info(f"Tri Input Lengths a: {astr}\tb: {bstr}\tc: {cstr}\t")
+    logging.debug(f"Tri Input Lengths a: {astr}\tb: {bstr}\tc: {cstr}\t")
     pattern = re.compile(r'^[1-9](?:\.\d)?$')
+    triType = "не треугольник"
+    triCoord = [(-2, -2), (-2, -2), (-2, -2)]
     validInput = True
     for str in inputs:
         validInput *= bool(re.match(pattern, str))
     if validInput:
-        logging.info("Tri Inputs valid")
+        logging.debug("Tri Inputs valid")
         a = float(astr)
         b = float(bstr)
         c = float(cstr)
         isTri = a < b + c
         isTri *= b < a + c
         isTri *= c < a + b
-        if not isTri:
-            logging.warning("Inputs do not make tri")
-            return "не треугольник", [(-1, -1), (-1, -1), (-1, -1)]
+        if isTri:
+            logging.debug("Tri valid")
+            triTypeScore = (a == b) + (a == c) + (b == c)
+            match triTypeScore:
+                case 0:
+                    triType = "Разносторонний"
+                    logging.debug("Tri Разносторонний")
+                case 1:
+                    triType = "Равнобедренный"
+                    logging.debug("Tri Равнобедренный")
+                case 2:
+                    logging.critical("Impossible Tritype")
+                    raise ArithmeticError
+                case 3:
+                    triType = "Равносторонний"
+                    logging.debug("Tri Равносторонний")
+                case _:
+                    logging.critical("Impossible Tritype")
+                    raise ArithmeticError
+            cx = int(((b**2) + (c**2) - (a**2))/(2 * c))
+            cy = int(sqrt((b**2) - (cx**2)))
+            triCoord[0] = (0, 0)
+            triCoord[1] = (int(a), 0)
+            triCoord[2] = (cx, cy)
+            logging.debug(f"Tri Coords a: {triCoord[0]}\tb: {triCoord[1]}\tc: {triCoord[2]}\t")
         else:
-            cx = int(((b ** 2) + (c ** 2) - (a ** 2)) / (2 * c))
-            cy = int(sqrt((b ** 2) - (cx ** 2)))
-            coordA = (0, 0)
-            coordB = (b, 0)
-            coordC = (cx, cy)
-            coordArr = [coordA, coordB, coordC]
-            logging.info(f"Tri Input Coords a: {coordA}\tb: {coordB}\tc: {coordC}\t")
-            triType = (a == b) + (a == c) + (b == c)
-            logging.info(f"Tritype {triType.__str__()}")
-            if triType == 0:
-                return "разносторонний", coordArr
-            elif triType == 1:
-                return "равнобедренный", coordArr
-            else:
-                return "равносторонний", coordArr
+            logging.warning("Tri invalid")
+            triCoord = [(-1, -1), (-1, -1), (-1, -1)]
     else:
-        logging.warning("Tri inputs invalid")
-        return "не треугольник", [(-2, -2), (-2, -2), (-2, -2)]
-
-
+        logging.warning("tri inputs invalid")
+        logging.info(f"Tri calculated. Type: {triType}\tCoords: {triCoord}")
+    return triType, triCoord
